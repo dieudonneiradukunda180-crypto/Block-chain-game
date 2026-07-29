@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Block Blast Pro - 4s Loud Sound Edition</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: #0f172a;
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 380px;
+    }
+
+    /* TOP NAVBAR */
+    #navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      border-radius: 10px 10px 0 0;
+      padding: 8px 12px;
+      border-bottom: 2px solid #334155;
+    }
+
+    .nav-btn {
+      background: #334155;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: #475569;
+    }
+
+    /* HUD */
+    #hud {
+      display: flex;
+      justify-content: space-around;
+      background: #1e293b;
+      padding: 10px 0;
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: #38bdf8;
+    }
+
+    .hud-box {
+      text-align: center;
+    }
+
+    .hud-val {
+      color: #ffffff;
+      font-size: 1rem;
+    }
+
+    /* GRID BOARD */
+    #grid-board {
+      width: 380px;
+      height: 380px;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      gap: 4px;
+      background: #1e293b;
+      padding: 8px;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .cell {
+      background: #334155;
+      border-radius: 4px;
+      transition: background-color 0.15s ease;
+    }
+
+    .cell.hover {
+      background-color: rgba(56, 189, 248, 0.4) !important;
+    }
+
+    /* PIECES CONTAINER */
+    #pieces-container {
+      width: 100%;
+      height: 110px;
+      margin-top: 15px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .piece-slot {
+      width: 90px;
+      height: 90px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      border: 2px transparent dashed;
+      border-radius: 8px;
+    }
+
+    .mini-grid {
+      display: grid;
+      gap: 2px;
+    }
+
+    .mini-cell {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+    }
+
+    /* OVERLAY SCREENS */
+    .screen {
+      position: absolute;
+      top: 40px;
+      left: 0;
+      width: 380px;
+      height: 575px;
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #38bdf8;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      color: #f59e0b;
+      margin-bottom: 15px;
+    }
+
+    p {
+      color: #94a3b8;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .btn {
+      background-color: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 8px;
+      transition: background 0.2s, transform 0.1s;
+      width: 200px;
+    }
+
+    .btn:hover {
+      background-color: #0284c7;
+      color: white;
+      transform: scale(1.03);
+    }
+
+    .btn-secondary {
+      background-color: #475569;
+      color: white;
+    }
+
+    .difficulty-group {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .diff-btn {
+      background: #1e293b;
+      border: 2px solid #475569;
+      color: white;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+
+    .diff-btn.active {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+
+    /* 4-SECOND POPUP CELEBRATION TEXT ANIMATION */
+    .step-popup {
+      position: absolute;
+      font-weight: 900;
+      font-size: 2.2rem;
+      color: #facc15;
+      text-shadow: 0 0 15px rgba(250, 204, 21, 1), 3px 3px 0 #000;
+      pointer-events: none;
+      animation: floatUp4s 4s ease-out forwards;
+      z-index: 25;
+      text-align: center;
+    }
+
+    @keyframes floatUp4s {
+      0% { opacity: 0; transform: translateY(0) scale(0.5); }
+      15% { opacity: 1; transform: translateY(-30px) scale(1.3); }
+      75% { opacity: 1; transform: translateY(-60px) scale(1.1); }
+      100% { opacity: 0; transform: translateY(-100px) scale(0.8); }
+    }
+
+    /* CANVAS FOR CELEBRATION EFFECTS */
+    #celebration-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="game-wrapper">
+    <!-- CANVAS FOR CONFETTI -->
+    <canvas id="celebration-canvas"></canvas>
+
+    <!-- NAVBAR -->
+    <div id="navbar">
+      <button class="nav-btn" onclick="openDashboard()">🏠 Menu</button>
+      <button class="nav-btn" id="pause-btn" onclick="togglePause()">⏸️ Pause</button>
+      <button class="nav-btn" onclick="openSettings()">⚙️ Settings</button>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-box">MODE<br><span id="diff-display" class="hud-val">EASY</span></div>
+      <div class="hud-box">SCORE<br><span id="score-display" class="hud-val">0</span></div>
+      <div class="hud-box">GOAL<br><span id="goal-display" class="hud-val" style="color:#facc15;">111109</span></div>
+    </div>
+
+    <!-- 8x8 GRID -->
+    <div id="grid-board"></div>
+
+    <!-- PIECE SLOTS -->
+    <div id="pieces-container">
+      <div class="piece-slot" id="slot-0" onclick="selectPiece(0)"></div>
+      <div class="piece-slot" id="slot-1" onclick="selectPiece(1)"></div>
+      <div class="piece-slot" id="slot-2" onclick="selectPiece(2)"></div>
+    </div>
+
+    <!-- DASHBOARD MENU SCREEN -->
+    <div id="dashboard-screen" class="screen">
+      <h1>Block Blast Pro</h1>
+      <p>Target Goal to Complete Game:<br><strong style="color:#facc15; font-size:1.2rem;">111,109 Points</strong></p>
+      <button class="btn" onclick="startNewGame()">START GAME</button>
+      <button class="btn btn-secondary" id="resume-btn" onclick="closeScreens()" style="display:none;">RESUME</button>
+    </div>
+
+    <!-- SETTINGS SCREEN -->
+    <div id="settings-screen" class="screen hidden">
+      <h2>SETTINGS</h2>
+      <p>Select Difficulty Mode:</p>
+      
+      <div class="difficulty-group">
+        <button class="diff-btn active" id="diff-easy" onclick="setDifficulty('easy')">EASY</button>
+        <button class="diff-btn" id="diff-medium" onclick="setDifficulty('medium')">MEDIUM</button>
+        <button class="diff-btn" id="diff-hard" onclick="setDifficulty('hard')">HARD</button>
+      </div>
+
+      <p style="font-size:0.8rem; color:#facc15;">Target Goal for all modes: 111,109 Pts</p>
+
+      <button class="btn btn-secondary" id="sound-toggle" onclick="toggleSound()">🔊 Sound: LOUD</button>
+      <br><br>
+      <button class="btn" onclick="closeScreens()">BACK TO GAME</button>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div id="game-over-screen" class="screen hidden">
+      <h1 style="color:#f43f5e;">NO MORE MOVES</h1>
+      <p>Final Score: <span id="final-score" style="color:#38bdf8; font-weight:bold;">0</span></p>
+      <button class="btn" onclick="startNewGame()">TRY AGAIN</button>
+    </div>
+
+    <!-- VICTORY OVERLAY -->
+    <div id="victory-screen" class="screen hidden">
+      <h1 style="color:#facc15; font-size: 2.2rem;">🏆 YOU WIN! 🏆</h1>
+      <p style="color:#f8fafc; font-size:1.1rem;">Congratulations!<br>You reached <strong>111,109</strong> points!</p>
+      <button class="btn" onclick="startNewGame()">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <script>
+    const GRID_SIZE = 8;
+    const COMPLETION_GOAL = 111109;
+
+    const gridBoard = document.getElementById('grid-board');
+    const scoreDisplay = document.getElementById('score-display');
+    const diffDisplay = document.getElementById('diff-display');
+    const pauseBtn = document.getElementById('pause-btn');
+    const resumeBtn = document.getElementById('resume-btn');
+
+    const dashboardScreen = document.getElementById('dashboard-screen');
+    const settingsScreen = document.getElementById('settings-screen');
+    const gameOverScreen = document.getElementById('game-over-screen');
+    const victoryScreen = document.getElementById('victory-screen');
+
+    const canvas = document.getElementById('celebration-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let board = Array(GRID_SIZE).fill().map(() => Array(GRID_SIZE).fill(null));
+    let score = 0;
+    let currentDifficulty = 'easy';
+    let isPaused = false;
+    let gameStarted = false;
+    let gameOver = false;
+    let gameCompleted = false;
+    let soundEnabled = true;
+
+    let availablePieces = [null, null, null];
+    let selectedPieceIndex = null;
+    let confettiParticles = [];
+
+    const SHAPES = [
+      { color: '#f43f5e', shape: [[1]] },
+      { color: '#3b82f6', shape: [[1, 1]] },
+      { color: '#3b82f6', shape: [[1], [1]] },
+      { color: '#10b981', shape: [[1, 1, 1]] },
+      { color: '#10b981', shape: [[1], [1], [1]] },
+      { color: '#f59e0b', shape: [[1, 1], [1, 1]] },
+      { color: '#a855f7', shape: [[1, 1, 1], [1, 1, 1], [1, 1, 1]] },
+      { color: '#ec4899', shape: [[1, 0], [1, 1]] },
+      { color: '#06b6d4', shape: [[1, 1, 1], [0, 1, 0]] }
+    ];
+
+    function resizeCanvas() {
+      canvas.width = 380;
+      canvas.height = 625;
+    }
+    resizeCanvas();
+
+    // AUDIO SYNTHESIZER - LOUD & HIGH VOLUME
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+
+      const now = audioCtx.currentTime;
+
+      if (type === 'place') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(300, now);
+        gain.gain.setValueAtTime(0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+        osc.start(); osc.stop(now + 0.1);
+      } 
+      else if (type === 'congratulations_4s') {
+        // LOUD 4-SECOND CELEBRATION CHIME HARMONY
+        const fanfareNotes = [
+          { f: 523.25, start: 0, dur: 0.6 },    // C5
+          { f: 659.25, start: 0.4, dur: 0.6 },  // E5
+          { f: 783.99, start: 0.8, dur: 0.8 },  // G5
+          { f: 1046.50, start: 1.4, dur: 1.2 }, // C6
+          { f: 1318.51, start: 2.2, dur: 1.8 }  // E6 (Rings out till 4s)
+        ];
+
+        fanfareNotes.forEach(note => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          // Loud volume boost
+          gain.gain.setValueAtTime(0.8, now + note.start);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + note.start + note.dur);
+
+          osc.frequency.setValueAtTime(note.f, now + note.start);
+          osc.start(now + note.start);
+          osc.stop(now + note.start + note.dur);
+        });
+      }
+      else if (type === 'game_victory') {
+        const victoryNotes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+        victoryNotes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.15);
+          gain.gain.setValueAtTime(0.7, now + idx * 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.15 + 0.4);
+          osc.start(now + idx * 0.15);
+          osc.stop(now + idx * 0.15 + 0.4);
+        });
+      }
+    }
+
+    function openDashboard() {
+      if (gameStarted && !gameOver && !gameCompleted) {
+        isPaused = true;
+        pauseBtn.innerText = '▶️ Resume';
+        resumeBtn.style.display = 'block';
+      }
+      dashboardScreen.classList.remove('hidden');
+      settingsScreen.classList.add('hidden');
+    }
+
+    function openSettings() {
+      if (gameStarted && !gameOver && !gameCompleted) {
+        isPaused = true;
+        pauseBtn.innerText = '▶️ Resume';
+      }
+      settingsScreen.classList.remove('hidden');
+      dashboardScreen.classList.add('hidden');
+    }
+
+    function closeScreens() {
+      dashboardScreen.classList.add('hidden');
+      settingsScreen.classList.add('hidden');
+      if (gameStarted && !gameOver && !gameCompleted && isPaused) {
+        togglePause();
+      }
+    }
+
+    function togglePause() {
+      if (!gameStarted || gameOver || gameCompleted) return;
+      isPaused = !isPaused;
+      pauseBtn.innerText = isPaused ? '▶️ Resume' : '⏸️ Pause';
+      if (!isPaused) closeScreens();
+    }
+
+    function setDifficulty(diff) {
+      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`diff-${diff}`).classList.add('active');
+      currentDifficulty = diff;
+      diffDisplay.innerText = diff.toUpperCase();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-toggle').innerText = soundEnabled ? '🔊 Sound: LOUD' : '🔇 Sound: OFF';
+    }
+
+    function startNewGame() {
+      board = Array(GRID_SIZE).fill().map(() => Array(GRID_SIZE).fill(null));
+      score = 0;
+      gameOver = false;
+      gameCompleted = false;
+      isPaused = false;
+      gameStarted = true;
+
+      scoreDisplay.innerText = score;
+      pauseBtn.innerText = '⏸️ Pause';
+
+      closeScreens();
+      gameOverScreen.classList.add('hidden');
+      victoryScreen.classList.add('hidden');
+
+      createBoardUI();
+      spawnPieces();
+    }
+
+    function createBoardUI() {
+      gridBoard.innerHTML = '';
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = document.createElement('div');
+          cell.classList.add('cell');
+          cell.addEventListener('mouseenter', () => handleHover(r, c));
+          cell.addEventListener('mouseleave', clearHover);
+          cell.addEventListener('click', () => placePiece(r, c));
+          gridBoard.appendChild(cell);
+        }
+      }
+    }
+
+    function renderBoard() {
+      const cells = gridBoard.children;
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const idx = r * GRID_SIZE + c;
+          cells[idx].style.backgroundColor = board[r][c] ? board[r][c] : '#334155';
+        }
+      }
+    }
+
+    function spawnPieces() {
+      for (let i = 0; i < 3; i++) {
+        const randIndex = Math.floor(Math.random() * SHAPES.length);
+        availablePieces[i] = SHAPES[randIndex];
+        renderPieceSlot(i);
+      }
+      checkGameOver();
+    }
+
+    function renderPieceSlot(index) {
+      const slot = document.getElementById(`slot-${index}`);
+      slot.innerHTML = '';
+      const piece = availablePieces[index];
+      if (!piece) return;
+
+      const miniGrid = document.createElement('div');
+      miniGrid.classList.add('mini-grid');
+      miniGrid.style.gridTemplateColumns = `repeat(${piece.shape[0].length}, 16px)`;
+
+      for (let r = 0; r < piece.shape.length; r++) {
+        for (let c = 0; c < piece.shape[r].length; c++) {
+          const miniCell = document.createElement('div');
+          miniCell.classList.add('mini-cell');
+          miniCell.style.backgroundColor = piece.shape[r][c] ? piece.color : 'transparent';
+          miniGrid.appendChild(miniCell);
+        }
+      }
+      slot.appendChild(miniGrid);
+    }
+
+    function selectPiece(index) {
+      if (!availablePieces[index] || isPaused || !gameStarted || gameCompleted) return;
+      selectedPieceIndex = index;
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`slot-${i}`).style.borderColor = (i === index) ? '#38bdf8' : 'transparent';
+      }
+    }
+
+    function canPlace(piece, startR, startC) {
+      for (let r = 0; r < piece.shape.length; r++) {
+        for (let c = 0; c < piece.shape[r].length; c++) {
+          if (piece.shape[r][c] === 1) {
+            let targetR = startR + r;
+            let targetC = startC + c;
+            if (targetR >= GRID_SIZE || targetC >= GRID_SIZE || board[targetR][targetC] !== null) {
+              return false;
+            }
+          }
+        }
+      }
+      return true;
+    }
+
+    function handleHover(startR, startC) {
+      clearHover();
+      if (selectedPieceIndex === null || !availablePieces[selectedPieceIndex] || isPaused || gameCompleted) return;
+
+      const piece = availablePieces[selectedPieceIndex];
+      if (canPlace(piece, startR, startC)) {
+        for (let r = 0; r < piece.shape.length; r++) {
+          for (let c = 0; c < piece.shape[r].length; c++) {
+            if (piece.shape[r][c] === 1) {
+              const idx = (startR + r) * GRID_SIZE + (startC + c);
+              gridBoard.children[idx].classList.add('hover');
+            }
+          }
+        }
+      }
+    }
+
+    function clearHover() {
+      Array.from(gridBoard.children).forEach(c => c.classList.remove('hover'));
+    }
+
+    function placePiece(startR, startC) {
+      if (selectedPieceIndex === null || !availablePieces[selectedPieceIndex] || isPaused || gameCompleted) return;
+
+      const piece = availablePieces[selectedPieceIndex];
+      if (!canPlace(piece, startR, startC)) return;
+
+      for (let r = 0; r < piece.shape.length; r++) {
+        for (let c = 0; c < piece.shape[r].length; c++) {
+          if (piece.shape[r][c] === 1) {
+            board[startR + r][startC + c] = piece.color;
+            score += 10;
+          }
+        }
+      }
+
+      playSound('place');
+      availablePieces[selectedPieceIndex] = null;
+      renderPieceSlot(selectedPieceIndex);
+      selectedPieceIndex = null;
+      clearHover();
+
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`slot-${i}`).style.borderColor = 'transparent';
+      }
+
+      clearLines(startR, startC);
+      renderBoard();
+
+      scoreDisplay.innerText = score;
+
+      if (score >= COMPLETION_GOAL && !gameCompleted) {
+        triggerVictory();
+        return;
+      }
+
+      if (availablePieces.every(p => p === null)) {
+        spawnPieces();
+      } else {
+        checkGameOver();
+      }
+    }
+
+    function clearLines(placedR, placedC) {
+      let rowsToClear = [], colsToClear = [];
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        if (board[r].every(cell => cell !== null)) rowsToClear.push(r);
+      }
+      for (let c = 0; c < GRID_SIZE; c++) {
+        if (board.every(r => r[c] !== null)) colsToClear.push(c);
+      }
+
+      rowsToClear.forEach(r => { for (let c = 0; c < GRID_SIZE; c++) board[r][c] = null; });
+      colsToClear.forEach(c => { for (let r = 0; r < GRID_SIZE; r++) board[r][c] = null; });
+
+      const clearedLines = rowsToClear.length + colsToClear.length;
+      if (clearedLines > 0) {
+        const addedScore = clearedLines * 100;
+        score += addedScore;
+
+        // DYNAMIC CONGRATULATION TEXT ACCORDING TO SCORE / CLEARED LINES
+        let word = "NICE!";
+        if (clearedLines >= 3) {
+          word = "UNBELIEVABLE!";
+        } else if (clearedLines === 2) {
+          word = "EXCELLENT!";
+        } else if (addedScore >= 200) {
+          word = "GREAT!";
+        }
+
+        // 4-SECOND LOUD CELEBRATION EFFECT
+        playSound('congratulations_4s');
+        show4SecStepPopup(`${word}\n+${addedScore}`, placedR, placedC);
+        triggerConfettiBurst(190, 230, 60);
+      }
+    }
+
+    function show4SecStepPopup(text, r, c) {
+      const popup = document.createElement('div');
+      popup.className = 'step-popup';
+      popup.innerText = text;
+      
+      popup.style.left = `100px`;
+      popup.style.top = `180px`;
+
+      document.getElementById('game-wrapper').appendChild(popup);
+      setTimeout(() => popup.remove(), 4000); // Stays for 4 seconds
+    }
+
+    function triggerConfettiBurst(x, y, count = 50) {
+      const colors = ['#f43f5e', '#38bdf8', '#facc15', '#10b981', '#a855f7'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: x,
+          y: y,
+          vx: (Math.random() - 0.5) * 10,
+          vy: (Math.random() - 0.8) * 10,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1.5
+        });
+      }
+    }
+
+    function updateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        let p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.15; // Gravity
+        p.life -= 0.008; // Fades out slowly over ~4s
+
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+
+        if (p.life <= 0) {
+          confettiParticles.splice(i, 1);
+        }
+      }
+      requestAnimationFrame(updateParticles);
+    }
+    updateParticles();
+
+    function triggerVictory() {
+      gameCompleted = true;
+      playSound('game_victory');
+      triggerConfettiBurst(190, 200, 150);
+      victoryScreen.classList.remove('hidden');
+    }
+
+    function checkGameOver() {
+      let canMove = false;
+      for (let p = 0; p < 3; p++) {
+        const piece = availablePieces[p];
+        if (!piece) continue;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (canPlace(piece, r, c)) { canMove = true; break; }
+          }
+          if (canMove) break;
+        }
+      }
+
+      if (!canMove && availablePieces.some(p => p !== null)) {
+        gameOver = true;
+        document.getElementById('final-score').innerText = score;
+        gameOverScreen.classList.remove('hidden');
+      }
+    }
+
+    openDashboard();
+  </script>
+</body>
+</html>
